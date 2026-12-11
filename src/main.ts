@@ -127,6 +127,10 @@ export default class BibleLink extends Plugin {
 
 	// What happens when a user presses TAB
 	private handleTab(view: EditorView): boolean {
+		// Doesn't replace anything if there is text selected
+		const { ranges, main } = view.state.selection;
+		if (ranges.length > 1 || !main.empty) return false;
+
 		// If the line behind matches a Bible verse, replace it
 		let match: verseReference | null;
 		if ((match = this.matchLine())) {
