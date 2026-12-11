@@ -10,10 +10,10 @@ export interface BibleLinkSettings {
 
 /** A list of possible providers and their link formats */
 export const PROVIDERS: Record<string, { name: string, link: string}> = {
-	youVersion: {name: "YouVersion", link: "bible.com/bible/<version_num>/<book_usfm>.<chapter>.<verses>"},
-	bibleGateway: {name: "Bible Gateway", link: "biblegateway.com/passage/?search=<book>%20<chapter>%3A<verses>&version=<version>"},
-	blueLetterBible: {name: "Blue Letter Bible", link: "blueletterbible.org/<version>/<book_usfm>/<chapter>/<verses>"},
-	logos: {name: "Logos", link: "biblia.com/bible/<version_lc>/<book_lc>/<chapter>/<verses>"}
+	youVersion: {name: "YouVersion", link: "bible.com/bible/<version_num>/<book_usfm>[.<beg_chapter>][.<verses>]"},
+	bibleGateway: {name: "Bible Gateway", link: "biblegateway.com/passage/?search=<book>[%20<chapters>][%3A<verses>][&version=<version>]"},
+	blueLetterBible: {name: "Blue Letter Bible", link: "blueletterbible.org/<version>/<book_usfm>[/<beg_chapter>][/<verses>]"},
+	logos: {name: "Logos", link: "biblia.com/bible/<version_lc>/<book_lc>[/<chapters>][/<verses>]"}
 }
 
 /** The value of each setting until the user changes it. */
