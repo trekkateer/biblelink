@@ -1,4 +1,4 @@
-# Verse Link
+# Tab to Verse
 
 An [Obsidian](https://obsidian.md) plugin that turns Bible references into links as you type.
 
@@ -33,7 +33,7 @@ Not every site offers every translation. On YouVersion, `NRSV` opens the NRSV Up
 
 ## Settings
 
-Go to **Settings → Community plugins → Verse Link** to change these:
+Go to **Settings → Community plugins → Tab to Verse** to change these:
 
 - **Default provider**: the site your links open. Choose YouVersion (the default), Bible Gateway, Blue Letter Bible, or Logos (Biblia.com).
 - **Default translation**: the translation used when a reference doesn't include one. Enter an abbreviation from the list above, in capitals. The default is `NIV`.
@@ -51,15 +51,15 @@ Changing a setting only affects new links.
 
 ## Privacy
 
-Verse Link works offline. It makes no network requests and collects no data. The links it creates point to third-party websites, which open only when you select a link.
+Tab to Verse works offline. It makes no network requests and collects no data. The links it creates point to third-party websites, which open only when you select a link.
 
 ## Manual installation
 
-Verse Link requires Obsidian 1.13.0 or later.
+Tab to Verse requires Obsidian 1.13.0 or later.
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/trekkateer/biblelink/releases/latest).
-2. Put them in a folder named `verse-link` inside your vault's `.obsidian/plugins/` folder.
-3. Reload Obsidian, then enable **Verse Link** in **Settings → Community plugins**.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/trekkateer/tabtoverse/releases/latest).
+2. Put them in a folder named `tab-to-verse` inside your vault's `.obsidian/plugins/` folder.
+3. Reload Obsidian, then enable **Tab to Verse** in **Settings → Community plugins**.
 
 ## Development
 
@@ -74,7 +74,7 @@ npm run lint    # Check code style
 
 Books, translations, and sites are defined in `src/books.json`, `src/versions.json`, and `src/settings.ts`.
 
-Found a bug or have an idea? [Open an issue](https://github.com/trekkateer/biblelink/issues).
+Found a bug or have an idea? [Open an issue](https://github.com/trekkateer/tabtoverse/issues).
 
 ## License
 

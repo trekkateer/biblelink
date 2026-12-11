@@ -1,6 +1,6 @@
 {
-	"id": "verse-link",
-	"name": "Verse Link",
+	"id": "tab-to-verse",
+	"name": "Tab to Verse",
 	"version": "1.0.0",
 	"minAppVersion": "1.13.0",
 	"description": "Automatically link Bible verses to your choice of different sources.",
