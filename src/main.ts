@@ -50,17 +50,18 @@ export default class BibleLink extends Plugin {
 		// Lets the editor draw ghost suggestions
 		this.registerEditorExtension(ghostField);
 
-		// Detects if the user is typing something,
-		// and runs the line matching function if they are
-		this.registerEvent (
-			this.app.workspace.on('editor-change', editor => {
+		// Detects if the user typed something or moved the cursor,
+		// and runs the line matching function if they did
+		this.registerEditorExtension(
+			EditorView.updateListener.of((update) => {
+				if (!update.docChanged && !update.selectionSet) return;
+				// Ignores editors the user isn't in, and highlighted text
+				if (!update.view.hasFocus || !update.state.selection.main.empty) return;
+
 				// Matches the line so you know if a ghost suggestion should appear
 				let match: verseReference | null;
 				if ((match = this.matchLine())) {
-					// Obsidian doesn't include the CodeMirror view in its types, so it has to be cast
-					const view = (editor as unknown as { cm?: EditorView }).cm;
-					const hyperlink = this.generateLink(match);
-					if (view) showGhost(view, "⇥ " + hyperlink);
+					showGhost(update.view, "⇥ " + this.generateLink(match));
 				}
 			})
 		);
