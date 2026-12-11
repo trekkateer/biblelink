@@ -22,6 +22,7 @@
   { "name": "Proverbs", "abbr": "Prov", "USFM": "PRO" },
   { "name": "Ecclesiastes", "abbr": "Eccl", "USFM": "ECC" },
   { "name": "Song of Solomon", "abbr": "Song", "USFM": "SNG" },
+  { "name": "Song of Songs", "abbr": "Song", "USFM": "SNG" },
   { "name": "Isaiah", "abbr": "Isa", "USFM": "ISA" },
   { "name": "Jeremiah", "abbr": "Jer", "USFM": "JER" },
   { "name": "Lamentations", "abbr": "Lam", "USFM": "LAM" },
