@@ -3,7 +3,7 @@
 	"name": "Verse Link",
 	"version": "1.0.0",
 	"minAppVersion": "1.13.0",
-	"description": "Prompts to insert a link whenever the user types a verse reference",
+	"description": "Automatically link Bible verses to your choice of different sources.",
 	"author": "John Neumann",
 	"authorUrl": "https://johncneumann.com",
 	"fundingUrl": "",

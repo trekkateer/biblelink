@@ -46,7 +46,7 @@ Changing a setting only affects new links.
 - Ranges that cross chapters, such as `John 3:16-4:2`, aren't supported.
 - Write numbered books with a digit and a space, as in `1 John 4:8`.
 - The plugin doesn't check that a chapter or verse exists.
-- Only works on desktop desktop.
+- Only works on desktop.
 - Only English book names are supported.
 
 ## Privacy
