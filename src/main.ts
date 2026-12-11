@@ -1,134 +1,164 @@
+import { NullValue, Plugin } from 'obsidian';
+import { EditorView, keymap } from "@codemirror/view";
+import { Prec } from "@codemirror/state";
 import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
-import {
+	PROVIDERS, // The Bible verse providers
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
+	BibleLinkSettings as BibleLinkSettings,
+	BibleLinkSettingsTab,
 } from './settings';
+import { ghostField, showGhost } from './ghost';
 
-// Remember to rename these classes and interfaces!
+// Import Books of the Bible for RegEx matching
+import BOOKS from './books.json';
+
+// Declares a verse interface
+interface verseReference {
+	raw: string;
+	book: string,
+	chapter: string,
+	begVerse?: string,
+	endVerse?: string,
+	translation?: string
+}
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link BibleLink.onload}.
  */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
-
-	/**
-	 * Called when the plugin is enabled. Register commands, views and
-	 * event handlers here, so Obsidian can remove them when the plugin
-	 * is disabled.
-	 */
-	async onload() {
-		await this.loadSettings();
-
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
-
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
-
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
-
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
-	}
-
-	/**
-	 * Called when the plugin is disabled. Anything registered with the
-	 * `register*` helpers is cleaned up automatically.
-	 */
-	onunload() {}
-
-	/**
-	 * Loads the saved settings, filling in a default for every value that
-	 * has not been saved yet.
-	 */
-	async loadSettings() {
+export default class BibleLink extends Plugin {
+	// Gets the settings
+	settings!: BibleLinkSettings;
+	async loadSettings(): Promise<void> {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<BibleLinkSettings>,
+		);
+	}
+	// Saves settings
+	async saveSettings(): Promise<void> {
+		await this.saveData(this.settings);
+	}
+
+	// When the extension first loads
+	async onload(): Promise<void> {
+		// Loads the settings
+		await this.loadSettings();
+		this.addSettingTab(new BibleLinkSettingsTab(this.app, this));
+
+		// Lets the editor draw ghost suggestions
+		this.registerEditorExtension(ghostField);
+
+		// Detects if the user is typing something,
+		// and runs the line matching function if they are
+		this.registerEvent (
+			this.app.workspace.on('editor-change', editor => {
+				// Matches the line so you know if a ghost suggestion should appear
+				let match: verseReference | null;
+				if ((match = this.matchLine())) {
+					// Obsidian doesn't include the CodeMirror view in its types, so it has to be cast
+					const view = (editor as unknown as { cm?: EditorView }).cm;
+					const hyperlink = this.generateLink(match);
+					if (view) showGhost(view, "⇥ " + hyperlink);
+				}
+			})
+		);
+
+		// If the user is pressing TAB, replace the verse with a link
+		this.registerEditorExtension(
+			Prec.highest(
+				keymap.of([
+					{
+						key: "Tab",
+						run: (view) => {
+							// your logic here
+							const handled = this.handleTab(view);
+							return handled; // true = consume (no indent), false = let Obsidian handle it
+						},
+					},
+					{
+						key: "Shift-Tab",
+						run: (view) => false,
+					},
+				])
+			)
 		);
 	}
 
-	/** Saves the current settings to the plugin's `data.json`. */
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
-}
+	// Matches a verse reference pattern to a line
+	private matchLine (): verseReference | null {
+		// Gets the line that the cursor is currently on
+		const editor = this.app.workspace.activeEditor?.editor;
+		if (!editor) return null; // Return null if there is no line to match
+		const cursor = editor.getCursor();
+		const line = editor.getLine(cursor.line).slice(0, cursor.ch);
 
-/** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
+		// Gets the bible books ready
+		const bookNames = BOOKS.map(book => book.name);
+		const bookAbbrs = BOOKS.map(book => book.abbr);
+		const bookUSFM = BOOKS.map(book => book.USFM);
+		const matchBook = bookNames.concat(bookAbbrs, bookUSFM).join('|');
+
+		// Matches the reference with RegEx
+		const referenceRegex = new RegExp(`(${matchBook})\\.? (\\d+):?(\\d+)?-?(\\d+)?\\s?([A-Z]+)?$`);
+		const match = line.match(referenceRegex);
+		if (!match) return null; // Return null if no match
+
+		// Return 
+		return {
+			raw: match[0],
+			book: match[1],
+			chapter: match[2],
+			begVerse: match[3],
+			endVerse: match[4],
+			translation: match[5]
+		};
 	}
 
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
+	// What happens when a user presses TAB
+	private handleTab(view: EditorView): boolean {
+		// If the line behind matches a Bible verse, replace it
+		let match: verseReference | null;
+		if ((match = this.matchLine())) {
+			// Builds the markdown link to replaces text with
+			const markdownLink = `[${match.raw}](${this.generateLink(match)})`;
+			
+			// Determines what text to replace
+			const toCol = view.state.selection.main.head;
+			const fromCol = toCol - match.raw.length;
+
+			// Actually replaces the text
+			view.dispatch({
+				changes: { from: fromCol, to: toCol, insert: markdownLink },
+				selection: { anchor: fromCol + markdownLink.length } // Moves the cursor to be after the new link
+			});
+
+			// Returns true so Obsidian doesn't write TAB
+			return true;
+		}
+		return false;
+	}
+
+	// Gives you a link string for a given verse
+	private generateLink (verse: verseReference): string {
+		// Gets the provider link format
+		const defaultLinkFormat = (PROVIDERS[this.settings.defaultProvider] ?? PROVIDERS.bibleGateway).link;
+		const defaultTranslation = this.settings.defaultVersion;
+
+		// Defines how the values are inputed
+		const values: Record<string, string> = {
+			book: verse.book.replace(' ', '%20'),
+			book_lc: verse.book.replace(' ', '%20').toLowerCase(),
+			book_abbr: BOOKS.find((bibleBook) => bibleBook.name === verse.book || bibleBook.abbr === verse.book || bibleBook.USFM === verse.book)?.abbr ?? verse.book,
+			book_usfm: BOOKS.find((bibleBook) => bibleBook.name === verse.book || bibleBook.abbr === verse.book || bibleBook.USFM === verse.book)?.USFM ?? verse.book,
+			chapter: verse.chapter,
+			verses: verse.endVerse ? `${verse.begVerse}-${verse.endVerse}` : (verse.begVerse ?? ""),
+			version: verse.translation ?? defaultTranslation ?? "ESV",
+			version_lc: (verse.translation ?? defaultTranslation ?? "ESV").toLowerCase()
+		};
+
+		// Returns the actual link
+		return "https://" + defaultLinkFormat.replace(/<(\w+)>/g, (whole: string, name: string) => values[name] ?? whole);
 	}
 }

@@ -7,13 +7,17 @@
 		"strict": true,
 		"noImplicitReturns": true,
 		"noFallthroughCasesInSwitch": true,
-		"noUncheckedIndexedAccess": true,
+		"noUncheckedIndexedAccess": false,
 		"moduleResolution": "node",
 		"isolatedModules": true,
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"allowSyntheticDefaultImports": true,
-		"lib": ["ES2021", "DOM"]
+		"lib": ["ES2021", "DOM"],
+
+		// Make sure that we can import JSON
+		"resolveJsonModule": true,
+		"esModuleInterop": true,
 	},
 	"include": ["src/**/*.ts"]
 }

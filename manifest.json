@@ -1,11 +1,11 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "verse-link",
+	"name": "Verse Link",
 	"version": "1.0.0",
 	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"description": "Prompts to insert a link whenever the user types a verse reference",
+	"author": "John Neumann",
+	"authorUrl": "https://johncneumann.com",
+	"fundingUrl": "",
 	"isDesktopOnly": false
 }
