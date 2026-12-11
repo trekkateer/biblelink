@@ -1,4 +1,4 @@
-import { NullValue, Plugin } from 'obsidian';
+import { Plugin } from 'obsidian';
 import { EditorView, keymap } from "@codemirror/view";
 import { Prec } from "@codemirror/state";
 import {

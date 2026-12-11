@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
 import BibleLink from './main';
 
 /** The settings this plugin saves. */
@@ -31,38 +31,30 @@ export class BibleLinkSettingsTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	/** Builds the tab's content each time the user opens it. */
-	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Default Provider')
-			.setDesc('Verse links will point to this site')
-			.addDropdown((dropdown) =>
-				dropdown
-					.addOptions(
-						Object.fromEntries(Object.entries(PROVIDERS).map(([id, p]) => [id, p.name]))
-					)
-					.setValue(this.plugin.settings.defaultProvider)
-					.onChange(async (value) => {
-						this.plugin.settings.defaultProvider = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName('Default Translation')
-			.setDesc('Your prefered version of the Bible')
-			.addText((text) =>
-				text
-					.setPlaceholder('Version Reference Code')
-					.setValue(this.plugin.settings.defaultVersion)
-					.onChange(async (value) => {
-						this.plugin.settings.defaultVersion = value;
-						await this.plugin.saveSettings();
-					}),
-			);
+	/** Describes the settings. Obsidian renders, searches, and saves them by key. */
+	getSettingDefinitions(): SettingDefinitionItem<keyof BibleLinkSettings>[] {
+		return [
+			{
+				name: 'Default provider',
+				desc: 'Verse links will point to this site',
+				control: {
+					type: 'dropdown',
+					key: 'defaultProvider',
+					options: Object.fromEntries(
+						Object.entries(PROVIDERS).map(([id, p]) => [id, p.name]),
+					),
+				},
+			},
+			{
+				name: 'Default translation',
+				desc: 'Your preferred version of the Bible',
+				aliases: ['version'],
+				control: {
+					type: 'text',
+					key: 'defaultVersion',
+					placeholder: 'Version reference code',
+				},
+			},
+		];
 	}
 }
