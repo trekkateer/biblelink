@@ -57,7 +57,7 @@ Tab to Verse works offline. It makes no network requests and collects no data. T
 
 Tab to Verse requires Obsidian 1.13.0 or later.
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/trekkateer/tabtoverse/releases/latest).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/trekkateer/tab-to-verse/releases/latest).
 2. Put them in a folder named `tab-to-verse` inside your vault's `.obsidian/plugins/` folder.
 3. Reload Obsidian, then enable **Tab to Verse** in **Settings → Community plugins**.
 
@@ -74,7 +74,7 @@ npm run lint    # Check code style
 
 Books, translations, and sites are defined in `src/books.json`, `src/versions.json`, and `src/settings.ts`.
 
-Found a bug or have an idea? [Open an issue](https://github.com/trekkateer/tabtoverse/issues).
+Found a bug or have an idea? [Open an issue](https://github.com/trekkateer/tab-to-verse/issues).
 
 ## License
 
