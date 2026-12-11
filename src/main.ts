@@ -9,8 +9,9 @@ import {
 } from './settings';
 import { ghostField, showGhost } from './ghost';
 
-// Import Books of the Bible for RegEx matching
+// Import books and translations of the Bible for RegEx matching
 import BOOKS from './books.json';
+import VERSIONS from './versions.json';
 
 // Declares a verse interface
 interface verseReference {
@@ -101,8 +102,12 @@ export default class BibleLink extends Plugin {
 		const bookUSFM = BOOKS.map(book => book.USFM);
 		const matchBook = bookNames.concat(bookAbbrs, bookUSFM).join('|');
 
+		// GEts the bible Versions ready
+		const translationAbbrs = VERSIONS.map(version => version.abbr);
+		const matchTranslation = translationAbbrs.join('|');
+
 		// Matches the reference with RegEx
-		const referenceRegex = new RegExp(`(${matchBook})\\.? (\\d+):?(\\d+)?-?(\\d+)?\\s?([A-Z]+)?$`);
+		const referenceRegex = new RegExp(`(${matchBook})\\.? (\\d+):?(\\d+)?-?(\\d+)?\\s?(${matchTranslation})?$`);
 		const match = line.match(referenceRegex);
 		if (!match) return null; // Return null if no match
 
@@ -149,14 +154,15 @@ export default class BibleLink extends Plugin {
 
 		// Defines how the values are inputed
 		const values: Record<string, string> = {
-			book: verse.book.replace(' ', '%20'),
-			book_lc: verse.book.replace(' ', '%20').toLowerCase(),
+			book: verse.book.replaceAll(' ', '%20'),
+			book_lc: verse.book.replaceAll(' ', '%20').toLowerCase(),
 			book_abbr: BOOKS.find((bibleBook) => bibleBook.name === verse.book || bibleBook.abbr === verse.book || bibleBook.USFM === verse.book)?.abbr ?? verse.book,
 			book_usfm: BOOKS.find((bibleBook) => bibleBook.name === verse.book || bibleBook.abbr === verse.book || bibleBook.USFM === verse.book)?.USFM ?? verse.book,
 			chapter: verse.chapter,
 			verses: verse.endVerse ? `${verse.begVerse}-${verse.endVerse}` : (verse.begVerse ?? ""),
-			version: verse.translation ?? defaultTranslation ?? "ESV",
-			version_lc: (verse.translation ?? defaultTranslation ?? "ESV").toLowerCase()
+			version: (verse.translation ?? defaultTranslation) || "ESV",
+			version_num: VERSIONS.find((bibleVersion) => bibleVersion.abbr === verse.translation)?.youVersionId ?? "59",
+			version_lc: ((verse.translation ?? defaultTranslation) || "ESV").toLowerCase()
 		};
 
 		// Returns the actual link
