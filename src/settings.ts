@@ -3,7 +3,6 @@ import BibleLink from './main';
 
 /** The settings this plugin saves. */
 export interface BibleLinkSettings {
-	/** An example text setting. */
 	defaultProvider: string;
 	defaultVersion: string;
 }

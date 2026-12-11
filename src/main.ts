@@ -75,7 +75,7 @@ export default class BibleLink extends Plugin {
 					{
 						key: "Tab",
 						run: (view) => {
-							// your logic here
+							// Keeps track of whether the tab has been handled or not
 							const handled = this.handleTab(view);
 							return handled; // true = consume (no indent), false = let Obsidian handle it
 						},
