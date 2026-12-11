@@ -1,108 +1,81 @@
-# Obsidian Sample Plugin
+# Verse Link
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An [Obsidian](https://obsidian.md) plugin that turns Bible references into links as you type.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+Type a reference such as `John 3:16`, and a preview of the link appears after your cursor. Press **Tab** to insert it:
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
-
-## First time developing plugins?
-
-Quick starting guide for new plugin devs:
-
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
-
-## Releasing new releases
-
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
-
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
-
-## Adding your plugin to the community plugin list
-
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
-
-## How to use
-
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
-
-## Manually installing the plugin
-
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
-
-## Improve code quality with eslint
-
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Document your code with TSDoc
-
-- The sample code documents its classes, functions and settings with [TSDoc](https://tsdoc.org/) comments (`/** ... */`).
-- Your editor shows these comments when you hover over a name or pick it from autocomplete, the same way it shows the documentation in `obsidian.d.ts`.
-- You can document your own code the same way if you like. It is optional, and most helpful where a name alone does not explain what something does.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+```markdown
+[John 3:16](https://bible.com/bible/111/JHN.3.16)
 ```
 
-If you have multiple URLs, you can also do:
+To ignore the suggestion, just keep typing.
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
+## Supported references
+
+
+| Type               | Example         |
+| -------------------- | ----------------- |
+| Chapter            | `John 3`        |
+| Chapter range      | `John 3-4`      |
+| Verse              | `John 3:16`     |
+| Verse range        | `John 3:16-18`  |
+| With a translation | `John 3:16 KJV` |
+
+You can write a book as its full name (`Genesis`), a common abbreviation (`Gen` or `Gen.`), or its three-character USFM code (`GEN`). Book names and translations are case-sensitive.
+
+### Translations
+
+Add one of these after a reference to use it instead of your default:
+
+AMP, ASV, BSB, CEB, CEV, CSB, ESV, GNT, HCSB, KJV, LEB, LSB, MSG, NABRE, NASB, NET, NIRV, NIV, NKJV, NLT, NRSV, RSV, WEB
+
+Not every site offers every translation. On YouVersion, `NRSV` opens the NRSV Updated Edition.
+
+## Settings
+
+Go to **Settings → Community plugins → Verse Link** to change these:
+
+- **Default provider**: the site your links open. Choose YouVersion (the default), Bible Gateway, Blue Letter Bible, or Logos (Biblia.com).
+- **Default translation**: the translation used when a reference doesn't include one. Enter an abbreviation from the list above, in capitals. The default is `NIV`.
+
+Changing a setting only affects new links.
+
+## Known limitations
+
+- YouVersion and Blue Letter Bible can't show a range of chapters, so `John 3-4` opens John 3.
+- Ranges that cross chapters, such as `John 3:16-4:2`, aren't supported.
+- Write numbered books with a digit and a space, as in `1 John 4:8`.
+- The plugin doesn't check that a chapter or verse exists.
+- Only works on desktop desktop.
+- Only English book names are supported.
+
+## Privacy
+
+Verse Link works offline. It makes no network requests and collects no data. The links it creates point to third-party websites, which open only when you select a link.
+
+## Manual installation
+
+Verse Link requires Obsidian 1.13.0 or later.
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/trekkateer/biblelink/releases/latest).
+2. Put them in a folder named `verse-link` inside your vault's `.obsidian/plugins/` folder.
+3. Reload Obsidian, then enable **Verse Link** in **Settings → Community plugins**.
+
+## Development
+
+You need [Node.js](https://nodejs.org) 20 or later.
+
+```bash
+npm install     # Install dependencies
+npm run dev     # Rebuild when files change
+npm run build   # Type-check and build for release
+npm run lint    # Check code style
 ```
 
-## API Documentation
+Books, translations, and sites are defined in `src/books.json`, `src/versions.json`, and `src/settings.ts`.
 
-See https://docs.obsidian.md
+Found a bug or have an idea? [Open an issue](https://github.com/trekkateer/biblelink/issues).
 
-## Contributing to this sample plugin
+## License
 
-Only collaborators can open pull requests in this repository. To propose a change:
-
-1. Fork the repository and commit the change on a branch in your fork.
-2. [Open an issue](https://github.com/obsidianmd/obsidian-sample-plugin/issues/new) that explains the change and why it is needed, and links your branch or commit.
-3. A maintainer reviews the proposal and, if it is accepted, lands the change.
-
-If you created your plugin from this template, remove this section from your README.
+See [LICENSE](LICENSE).
